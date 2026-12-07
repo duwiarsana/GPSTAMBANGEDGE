@@ -1,0 +1,50 @@
+{
+  "board": "esp32:esp32:esp32",
+  "usage": "application image for OTA",
+  "identity_version": 1,
+  "telemetry_packet_bytes": 66,
+  "images": {
+    "EXCA": {
+      "file": "exca_binary.ino.bin",
+      "bytes": 1106496,
+      "sha256": "ed36405154d1b070deac9efcb5ee7c36cfd12f73c05e67ea79b1a596bd08a32f",
+      "ota_slot_bytes": 1310720,
+      "source_sha256": {
+        "cooperative_mqtt_client.h": "99eb828382093dfcadaa86f2cdedd3071832a7b14acb7c79a3b916b7ff12f0d0",
+        "exca_binary.ino": "109f299be7fddc7d5da2d1c146b11b3a38c9763c4d991fe67351b0806d24e894",
+        "gps_binary_protocol.h": "8b75e6d9a45579d710a843152df2cd1a6bbeb9a4fb75c759abfbca140be7752f",
+        "network_io.h": "f05272e99cb880bab862f95974a24c22e9211f8cb2dcf75ec5abed8742e3c8b1",
+        "network_policy.h": "696b7bfa2df946f0133ab61835008b6d82cdf281a63f0d8b475214b0341de868",
+        "network_wifi.h": "5001454b80bc20da9acd08e9d6f33b8fe1a68a9023a487a4987957af70d38e79",
+        "ota_browser_script.h": "b255f9e8e93a5241f438143b7a3178f90db084286c8153d7c0e11499120b3fd3",
+        "ota_image_gate.h": "1e93fe71505360a5047ebf1603524af499683bb13ac10ecf6bd2327d7d1efadf",
+        "ota_portal.h": "dd5c21807c4338002e0ddda8da3af2072bc636a02dce12af2516666e37c932ee",
+        "p2p_transfer_checks.h": "65314f5a90a134937e63dc0bc075fc452731b252e7bfa0847aab52bbeb83abfd",
+        "relay_offset_storage.h": "d1ceeb719be801d0f2c55c083e489b38f545a4e4e6a757d51d60740b130c816b",
+        "sd_safe_storage.h": "dbc3bcc9a8477909cf4015ca3a768727641eb910261b884cb8c96b4b912c8fa2",
+        "sd_truncate_adapter.h": "a5b48ad3b58875e056101210756ffb824f78af6660307dda4f3d08cc045d007c"
+      }
+    },
+    "DT": {
+      "file": "dt_binary.ino.bin",
+      "bytes": 1116000,
+      "sha256": "7d3a8624b08ad5e7c78168ed25836a89a42de02769ac61746b81deabed3335e6",
+      "ota_slot_bytes": 1310720,
+      "source_sha256": {
+        "cooperative_mqtt_client.h": "99eb828382093dfcadaa86f2cdedd3071832a7b14acb7c79a3b916b7ff12f0d0",
+        "dt_binary.ino": "66934c1d4066afd1d1854a6eaa87db541959920cfbffd4994f2ca6e2d4c56618",
+        "gps_binary_protocol.h": "8b75e6d9a45579d710a843152df2cd1a6bbeb9a4fb75c759abfbca140be7752f",
+        "network_io.h": "f05272e99cb880bab862f95974a24c22e9211f8cb2dcf75ec5abed8742e3c8b1",
+        "network_policy.h": "696b7bfa2df946f0133ab61835008b6d82cdf281a63f0d8b475214b0341de868",
+        "network_wifi.h": "5001454b80bc20da9acd08e9d6f33b8fe1a68a9023a487a4987957af70d38e79",
+        "ota_browser_script.h": "b255f9e8e93a5241f438143b7a3178f90db084286c8153d7c0e11499120b3fd3",
+        "ota_image_gate.h": "1e93fe71505360a5047ebf1603524af499683bb13ac10ecf6bd2327d7d1efadf",
+        "ota_portal.h": "dd5c21807c4338002e0ddda8da3af2072bc636a02dce12af2516666e37c932ee",
+        "p2p_transfer_checks.h": "65314f5a90a134937e63dc0bc075fc452731b252e7bfa0847aab52bbeb83abfd",
+        "relay_transfer_storage.h": "cc926932bf8469fdbd95ad2f8093b97addefa950c297020455b9bb3155346aa1",
+        "sd_safe_storage.h": "dbc3bcc9a8477909cf4015ca3a768727641eb910261b884cb8c96b4b912c8fa2",
+        "sd_truncate_adapter.h": "a5b48ad3b58875e056101210756ffb824f78af6660307dda4f3d08cc045d007c"
+      }
+    }
+  }
+}
