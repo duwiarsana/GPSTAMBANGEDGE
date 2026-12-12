@@ -13,14 +13,16 @@
  * 7. SoftAP P2P Always-Responsive (WiFi.setSleep(false) 24/7)
  * 8. Zero Heap Fragmentation (No Dynamic JSON allocations during logging)
  *
- * Last Edited: 2026-12-07
- * Changelog (2026-12-07):
+ * Last Edited: 2026-12-08
+ * Changelog (2026-12-07 / 2026-12-08):
  * - Menonaktifkan WiFi modem-sleep (WiFi.setSleep(false)) di setup & loop agar SoftAP P2P
  *   tetap responsif 24/7 saat DT mendekat walaupun unit sedang IDLE.
- * - Optimasi roaming STA (network_policy.h / network_wifi.h): fast-connect 1200ms, min RSSI -86 dBm.
+ * - Optimasi roaming STA (network_policy.h / network_wifi.h): fast-connect 1200ms, min RSSI -86 dBm,
+ *   dan fallback scan otomatis jika fast-connect mendarat di RSSI < -85 dBm.
  * - Perbaikan kedip LED Config Portal pada pin tunggal GPIO 13.
  * - Sequence lease (16 record) untuk mengurangi overhead write SD tanpa kurangi crash-safety.
  * - Kompatibilitas SHA-256 OTA untuk ESP32 Arduino Core 4.0.0 (PSA Crypto) & 2.x/3.x.
+ * - Kunci daya pancar Wi-Fi maksimum WiFi.setTxPower(WIFI_POWER_19_5dBm) di setup().
  */
 
 #include <Arduino.h>
@@ -1463,6 +1465,7 @@ void setup() {
   initSD();
 
   WiFi.mode(WIFI_AP_STA);
+  WiFi.setTxPower(WIFI_POWER_19_5dBm);
   WiFi.setSleep(false); // Pastikan SoftAP P2P selalu responsif 24/7 saat DT mendekat
   WiFi.setAutoReconnect(false);
   WiFi.softAP(AP_SSID, AP_PASS, 1, 0, 4); // Channel 1, broadcast, max 4 klien

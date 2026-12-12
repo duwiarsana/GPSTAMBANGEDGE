@@ -3,6 +3,7 @@
 Alat survei lapangan berbasis **LilyGO T3-S3 (ESP32-S3 + OLED 0.96" SSD1306)** untuk:
 1. **Memindai Wi-Fi 2.4 GHz lengkap dengan Channel, RSSI, dan BSSID** (memudahkan pengecekan cakupan 3x NanoStation M2 `WIFI_GATEWAY_MINING_11` di Channel 1, 6, 11 serta hotspot `EXCA*_DATA`).
 2. **Tes End-to-End MQTT Binary ACK**: otomatis konek ke AP Gateway terkuat (`>= -86 dBm`), kirim 1 paket `TelemetryPacketBinary` (66 byte, `src="T3TEST"`), dan ukur **RTT ACK (ms)** dari broker `34.101.180.48:1883`.
+3. **Daya Pancar Maksimum**: memanggil `WiFi.setTxPower(WIFI_POWER_19_5dBm)` di `setup()` agar hasil uji uplink selaras dengan firmware DT & EXCA `GPSTAMBANGV2`.
 
 ## Pinout LilyGO T3-S3 (Default)
 - **OLED SSD1306 (128x64 I2C)**: `SDA = GPIO 18`, `SCL = GPIO 17`, alamat `0x3C`

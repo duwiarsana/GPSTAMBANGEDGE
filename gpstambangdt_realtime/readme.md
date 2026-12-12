@@ -36,3 +36,13 @@ WiFi/MQTT Terhubung?
 Konfigurasi WiFi, Broker MQTT, dan Pinout SD card sama seperti pada versi standard:
 - **Default Topic**: `kutai/fleet/data`
 - **Default ACK Topic**: `kutai/fleet/ack/DT014` (contoh)
+
+---
+
+## 📌 Catatan Versi & Sinkronisasi Produksi (Desember 2026)
+
+Folder `gpstambangdt_realtime/` ini merupakan **varian legacy berbasis JSON** (`/dt_log.jsonl`, topik `kutai/fleet/data`, broker lama `72.62.126.85`).
+
+Untuk **firmware produksi aktif** yang berjalan di armada lapangan saat ini (protokol biner 66-byte `kutai/fleet/binary`, broker `34.101.180.48:1883`, roaming 3x NanoStation M2, serta optimasi jaringan & monitoring **Mining NetMon** 08–09 Desember 2026), silakan merujuk ke:
+- Firmware aktif DT & EXCA: [../GPSTAMBANGV2/README.md](../GPSTAMBANGV2/README.md)
+- Laporan lengkap infrastruktur jaringan, optimasi 3x AP & hasil monitoring: [../GPSTAMBANGV2/LAPORAN_INFRASTRUKTUR_MONITORING_2026-12.md](../GPSTAMBANGV2/LAPORAN_INFRASTRUKTUR_MONITORING_2026-12.md)

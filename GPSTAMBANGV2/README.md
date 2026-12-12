@@ -218,3 +218,41 @@ Kompilasi board: `esp32:esp32:esp32`. Log DT mencetak `bytes` dan `elapsed_ms`
 untuk batch yang dikonfirmasi kedua unit. Belum ada benchmark ESP32/SD, uji jarak,
 pemutusan daya fisik, atau flashing perangkat. Jangan mengartikan target sesi
 atau keberhasilan kompilasi sebagai hasil benchmark.
+
+## Optimasi Lapangan Multi-AP NanoStation M2 (2026-12-07 s/d 2026-12-08)
+
+Perubahan berikut diterapkan tanpa mengubah struktur `TelemetryPacketBinary` (66 byte),
+format file SD, topik/payload/ACK MQTT, maupun protokol P2P `BATCH_V1`:
+
+- **Anti Tabrakan MQTT ACK Wildcard (DT)**: `expectedAckMsgId` diset sebelum publish
+  (single maupun bulk) dan dibersihkan otomatis setelah selesai; callback `kutai/fleet/ack_binary/+`
+  hanya menerima ACK jika `status == "ok"` dan `id == expectedAckMsgId`.
+- **Roaming Cepat 3x NanoStation M2 (SSID sama, Ch 1/6/11)**:
+  - Timeout fast-connect NVS BSSID diturunkan ke `1200 ms` (`NETWORK_FAST_CONNECT_MS`).
+  - Fallback scan memilih BSSID terkuat dengan ambang minimum `-86 dBm` (`NETWORK_MIN_GATEWAY_RSSI`).
+  - **Anti Sticky-Client**: bila upload gagal di zona gateway dengan `RSSI < -85 dBm`
+    (`NETWORK_STICKY_RSSI_THRESHOLD`) atau gagal beruntun `>= 2x`, DT menyetel
+    `skipWifiCacheOnce = true`, memutus STA, dan langsung scan ulang AP terkuat dalam 1 detik.
+  - Pengaman ekstra di `connectKnownInternet()`: jika fast-connect dari cache mendarat di
+    sinyal `< -85 dBm`, koneksi langsung diputus untuk fallback scan.
+- **Prioritas Pengurasan Backlog di Zona Gateway (DT)**: scan EXCA (`findBestExcaSSID`)
+  ditunda sementara ketika `isInternetWifi() && hasUploadBacklog()`.
+- **Kunci Daya Pancar Wi-Fi Maksimum (DT & EXCA)**: `WiFi.setTxPower(WIFI_POWER_19_5dBm)`
+  dipanggil eksplisit di `setup()` setelah `WiFi.mode(...)`.
+- **Operasi EXCA 24/7**: `WiFi.setSleep(false)` dipertahankan di `setup()` dan `loop()`
+  agar SoftAP P2P selalu responsif saat DT mendekat walaupun unit EXCA sedang `REC_IDLE`.
+- **Sequence Lease & Perbaikan Minor**: alokasi sequence memakai lease 16 record per
+  checkpoint SD (hemat write SD tanpa mengurangi crash-safety), kedip LED portal pada
+  GPIO 13 diperbaiki, serta kompatibilitas SHA-256 OTA ditambahkan untuk ESP32 Arduino
+  Core 4.0.0 (`psa/crypto.h`) dan Core 2.x/3.x (`mbedtls/sha256.h`).
+
+## Infrastruktur Lapangan & Monitoring (2026-12-08 s/d 2026-12-09)
+
+Optimasi sisi jaringan lokasi (MikroTik RB750r2, 3x Ubiquiti NanoStation M2 pada SSID
+`WIFI_GATEWAY_MINING_11` kanal 1/11/6, remote access WireGuard VPN), implementasi
+dashboard **Mining NetMon** (pasif/read-only terhadap broker produksi `34.101.180.48:1883`
+dengan bot Telegram `@KE_MONITORING_BOT`), serta hasil audit lengkap 19 unit armada
+(16/16 unit operasional aktif & ter-mapping, 3 unit `EXCA511`/`DT585`/`DT587` breakdown
+di bengkel) didokumentasikan lengkap di:
+
+- [LAPORAN_INFRASTRUKTUR_MONITORING_2026-12.md](LAPORAN_INFRASTRUKTUR_MONITORING_2026-12.md)

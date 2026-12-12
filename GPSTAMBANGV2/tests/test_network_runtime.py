@@ -68,10 +68,12 @@ constexpr int WL_CONNECTED=3,WIFI_SCAN_RUNNING=-1,WIFI_SCAN_FAILED=-2;
 struct Scan {String ssid;int rssi;int channel;std::array<uint8_t,6>bssid;};
 struct {
  String current;bool connected=false,wrongJoin=false,joinFails=false,async=false,stuck=false,scanFails=false;
+ int currentRssi=-60;
  std::vector<Scan> scans;int polls=0,beginCalls=0,disconnects=0,scanStops=0;bool erased=false,radioOff=false,resultsReady=false;
  std::array<uint8_t,6> beginBssid{};
  int status(){return connected?WL_CONNECTED:0;}
  String SSID(){return current;}
+ int RSSI(){return currentRssi;}
  String SSID(int i){return scans.at(i).ssid;}
  int RSSI(int i){return scans.at(i).rssi;}
  int channel(int i){return scans.at(i).channel;}
@@ -99,7 +101,7 @@ const char* EXCA_PASS="test";
 void handleDTGps(){gps();}
 '''
 WIFI_TEST=r'''
-void reset(){WiFi={};ticks=0;gpsCalls=0;networkSwitching=false;cacheValid=false;cacheSaves=0;ackReceived=true;lastAckMsgId="old";}
+void reset(){WiFi={};ticks=0;gpsCalls=0;networkSwitching=false;cacheValid=false;cacheSaves=0;ackReceived=true;lastAckMsgId="old";skipWifiCacheOnce=false;}
 void gateway(){WiFi.scans={{"EXCA01_DATA",-30,1,{1,2,3,4,5,6}},{"GATEWAY",-60,6,{6,5,4,3,2,1}}};}
 int main(){
  reset();WiFi.connected=true;WiFi.current="EXCA01_DATA";gateway();assert(!isInternetWifi());assert(connectKnownInternet());assert(isInternetWifi()&&WiFi.current=="GATEWAY");assert(!WiFi.erased&&!WiFi.radioOff&&!ackReceived&&lastAckMsgId.empty()&&!networkSwitching);
@@ -107,6 +109,8 @@ int main(){
  reset();cacheValid=true;assert(connectKnownInternet());assert(WiFi.beginCalls==1&&WiFi.current=="GATEWAY");
  reset();cacheValid=true;WiFi.joinFails=true;WiFi.scans={{"GATEWAY",-89,1,{1,1,1,1,1,1}}};assert(!connectKnownInternet());assert(ticks<=1250&&WiFi.beginCalls==1);
  reset();WiFi.scans={{"GATEWAY",-89,1,{1,1,1,1,1,1}},{"GATEWAY",-86,11,{9,9,9,9,9,9}}};assert(connectKnownInternet());assert((WiFi.beginBssid==std::array<uint8_t,6>{9,9,9,9,9,9}));
+ reset();cacheValid=true;skipWifiCacheOnce=true;WiFi.scans={{"GATEWAY",-84,1,{7,7,7,7,7,7}},{"GATEWAY",-58,11,{8,8,8,8,8,8}}};assert(connectKnownInternet());assert(!skipWifiCacheOnce&&WiFi.beginCalls==1&&cacheSaves==1&&(WiFi.beginBssid==std::array<uint8_t,6>{8,8,8,8,8,8}));
+ reset();cacheValid=true;WiFi.currentRssi=-88;WiFi.scans={{"GATEWAY",-86,1,{7,7,7,7,7,7}},{"GATEWAY",-61,11,{4,4,4,4,4,4}}};assert(connectKnownInternet());assert(WiFi.beginCalls==2&&cacheSaves==1&&(WiFi.beginBssid==std::array<uint8_t,6>{4,4,4,4,4,4}));
  reset();WiFi.scanFails=true;assert(!connectKnownInternet());assert(ticks==0&&gpsCalls==0);
  reset();WiFi.async=true;WiFi.stuck=true;assert(!connectKnownInternet());assert(ticks<=4005&&gpsCalls>0&&WiFi.scanStops==1);
  reset();gateway();WiFi.async=true;assert(connectKnownInternet());assert(gpsCalls>0&&cacheSaves==1);assert((WiFi.beginBssid==std::array<uint8_t,6>{6,5,4,3,2,1}));

@@ -40,19 +40,27 @@ int cooperativeWifiScan(uint32_t timeoutMs) {
   return state;
 }
 
+bool skipWifiCacheOnce = false;
+
 bool connectKnownInternet() {
   if (isInternetWifi()) return true;
   NetworkSwitchGuard switching(networkSwitching);
   disconnectStation();
   WiFi.setSleep(false);
 
+  bool bypassCache = skipWifiCacheOnce;
+  skipWifiCacheOnce = false;
+
   WifiCache cache;
-  if (loadWifiCache(cache)) {
+  if (!bypassCache && loadWifiCache(cache)) {
     WiFi.begin(wifiList[cache.index].ssid, wifiList[cache.index].pass,
                cache.channel, cache.bssid);
     uint32_t start = millis();
     while (networkRemaining(millis(), start, NETWORK_FAST_CONNECT_MS)) {
-      if (isInternetWifi()) return true;
+      if (isInternetWifi()) {
+        if (WiFi.RSSI() >= NETWORK_STICKY_RSSI_THRESHOLD) return true;
+        break; // Cached AP terlalu lemah; putus dan langsung fallback ke scan
+      }
       esp_task_wdt_reset(); serviceNetworkWait(); delay(10);
     }
     disconnectStation();

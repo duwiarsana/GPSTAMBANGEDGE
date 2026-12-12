@@ -1,7 +1,10 @@
 /**
  * LILYGO T3-S3 (ESP32-S3) — Wi-Fi Channel Scanner & MQTT Binary ACK Field Tester
  *
- * Last Edited: 2026-12-07
+ * Last Edited: 2026-12-08
+ * Changelog:
+ * - 2026-12-08: Mengunci daya pancar Wi-Fi maksimum WiFi.setTxPower(WIFI_POWER_19_5dBm) di setup().
+ * - 2026-12-07: Rilis awal scanner Wi-Fi 2.4 GHz (CH/RSSI/BSSID) + tes MQTT Binary 66B ACK.
  * Fungsi:
  * 1. Memindai seluruh AP Wi-Fi 2.4 GHz (menampilkan Channel, RSSI, BSSID, Auth, SSID)
  *    termasuk memantau 3x NanoStation M2 (WIFI_GATEWAY_MINING_11, CH 1/6/11) & EXCA*_DATA.
@@ -501,6 +504,7 @@ void setup() {
   }
 
   WiFi.mode(WIFI_STA);
+  WiFi.setTxPower(WIFI_POWER_19_5dBm);
   WiFi.setAutoReconnect(false);
   WiFi.setSleep(false);
   WiFi.disconnect(true, false);

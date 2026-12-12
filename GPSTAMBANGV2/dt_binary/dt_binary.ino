@@ -12,15 +12,17 @@
  * 6. SD Card Self-Healing & Hot-Plug Auto Re-mount
  * 7. Modem-Sleep Power Saving during 30s Cooldown / IDLE
  *
- * Last Edited: 2026-12-07
- * Changelog (2026-12-07):
+ * Last Edited: 2026-12-08
+ * Changelog (2026-12-07 / 2026-12-08):
  * - Filter MQTT ACK wildcard dengan expectedAckMsgId agar ACK antar DT tidak bertabrakan.
- * - Optimasi roaming 3x NanoStation M2: fast-connect 1200ms, min RSSI -86 dBm, dan
- *   anti sticky-client (disconnect cepat jika upload gagal di RSSI < -85 dBm atau >= 2x).
+ * - Optimasi roaming 3x NanoStation M2: fast-connect 1200ms, min RSSI -86 dBm,
+ *   anti sticky-client (disconnect cepat + skipWifiCacheOnce agar langsung scan AP terkuat
+ *   dan tidak balik ke BSSID lama), serta fallback scan jika fast-connect mendarat di RSSI < -85 dBm.
  * - Tunda scan EXCA saat sedang menguras backlog MQTT di zona gateway.
  * - Perbaikan kedip LED Config Portal pada pin tunggal GPIO 13.
  * - Sequence lease (16 record) untuk mengurangi overhead write SD tanpa kurangi crash-safety.
  * - Kompatibilitas SHA-256 OTA untuk ESP32 Arduino Core 4.0.0 (PSA Crypto) & 2.x/3.x.
+ * - Kunci daya pancar Wi-Fi maksimum WiFi.setTxPower(WIFI_POWER_19_5dBm) di setup().
  */
 
 #include <Arduino.h>
@@ -1564,6 +1566,7 @@ void setup() {
   initStorage();
 
   WiFi.mode(WIFI_STA);
+  WiFi.setTxPower(WIFI_POWER_19_5dBm);
   WiFi.setAutoReconnect(false);
   disconnectStation();
 
@@ -1639,6 +1642,7 @@ void loop() {
         logMsg("⚠️ Sticky/weak gateway AP (RSSI=" + String(rssi) +
                " dBm, fails=" + String(consecutiveMqttFails) +
                "), disconnecting to roam...");
+        skipWifiCacheOnce = true;
         disconnectStation();
         consecutiveMqttFails = 0;
         internetRetry.success(now, 1000);
