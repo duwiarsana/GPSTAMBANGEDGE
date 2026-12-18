@@ -78,4 +78,44 @@ Data perbandingan per **08 Des 15:36 WITA** vs **09 Des 00:00–16:38 WITA** (mu
 1. **Prioritas 1 — Cek Fisik Antena 3 dBi & Kabel Pigtail pada 4 DT Kritis (`DT575`, `DT583`, `DT584`, `DT588`):** Periksa konektor IPEX/SMA (longgar/korosi), kabel RG174 terjepit pintu kabin, atau antena patah. Keempat unit ini berada 3–6 dB lebih lemah dibanding armada lain yang memakai antena serupa.
 2. **Prioritas 2 — Evaluasi Arah AP 3 selama 1 Shift Penuh:** Pantau kartu *Sesi Ditangani* di dashboard; bila porsi AP 3 masih di bawah 10%, pertimbangkan sedikit penyesuaian elevasi untuk jangkauan hauling lebih jauh.
 3. **Prioritas 3 — Perawatan Ringan Instalasi Tiang:** Ganti cable ties putih dengan klem stainless atau cable ties hitam UV-resistant, serta bungkus sambungan konektor/coupler UTP di bawah unit terbawah dengan *rubber tape* anti-air.
-4. **Prioritas 4 — Pantau `DT577` & `DT594`:** Pastikan status operasional `DT594` (terakhir 06:37) dan cek antrean MQTT `DT577` (Wi-Fi aktif, namun record MQTT hari ini belum masuk).
+4. **Prioritas 4 — Pantau `DT577` & `DT594`:** Pastikan status operasional `DT594` dan cek antrean MQTT/antena `DT577`.
+
+---
+
+## 5. Pembaruan Lanjutan (12–19 Desember 2026)
+
+- **Uji Koneksi Serentak / Concurrent Test (12 Des 2026, koordinasi Pak Sufyan / KE):**
+  - **LULUS 100% (0 loss):** Seluruh **14 unit operasional (2 EXCA + 12 DT)** yang masuk arena pit terkoneksi bersamaan dengan efektivitas **93,1%** pada jam uji (`54` ok, `4` lemah, `0` loss), CPU MikroTik `0%`, dan `0` downtime.
+  - Akumulasi 24 jam mencapai **140.800 record MQTT (`96,9%` ACK)** dan **1.829 sesi Wi-Fi (`69,25 MB`, `0` loss)** dengan pembagian beban 3 AP semakin merata: **AP 2 `64,7%` | AP 1 `19,8%` | AP 3 `15,5%`** (557 sesi, 0 loss).
+- **Peta Lokasi Live Armada (Real-Time MQTT) di Tab Ringkasan:**
+  - Ditambahkan tabel SQLite `unit_positions` dan endpoint `/api/map/positions` yang mem-parsing koordinat `lat/lon`, kecepatan, arah, elevasi, tegangan aki, status mesin (`ignition`), dan `PTO` langsung dari paket biner 66-byte MQTT.
+  - Tampil langsung di halaman utama **Ringkasan** Mining NetMon menggunakan Leaflet (citra satelit Esri default + opsi OpenStreetMap, jejak lintasan 25 titik, update 3 detik, dan proteksi anti-loncat mundur saat unit menguras backlog lama).
+- **Koreksi Pemetaan MAC `DT577` ↔ `DT582` (12 Des 2026):**
+  - Cross-check 4 hari membuktikan **`DT582` = `28:05:A5:35:17:2C`** (`esp32-35172C`, 1.368/1.368 mnt cocok, sinyal sehat `-88,6 dBm`) dan **`DT577` = `28:05:A5:34:FA:10`** (`esp32-34FA10`, 11/11 mnt cocok, sinyal lemah `-92,7 dBm`). Mapping di database sudah diperbaiki.
+- **Verifikasi Batching 16-Record & Relay `EXCA511` (17 Des 2026):**
+  - Terverifikasi seluruh unit backlog (`DT577`, `DT584`, `DT588`, `DT575`, `DT583`, `EXCA511`) mengirim penuh **14,5–16,0 record per paket MQTT (~1 KB/publish)** dengan ACK normal (`89–97%`). Kelambatan menyusul real-time pada `DT577`/`DT584`/`DT588` murni akibat sinyal lemah (`-92,5` s/d `-92,7 dBm`) + besarnya tumpukan backlog sejak September 2026.
+  - Terbukti `EXCA511` sempat masuk 1x via relay DT pada `10/12 15:49` (48 rec, 100% ACK, data 05/10).
+- **Auto-Recovery WireGuard di MikroTik RB750r2 (19 Des 2026):**
+  - Setelah insiden putus tunnel WireGuard akibat pergantian sesi NAT/CGNAT ISP lokasi (`18/12 04:40 WITA`, sementara MQTT produksi tetap mengalir normal), dipasang scheduler **`wg-vps-watchdog`** di MikroTik (`interval=2m`, `start-time=startup`):
+    - Ping `10.10.0.1` 3x setiap 2 menit.
+    - Jika gagal 3x berturut-turut: log warning → disable `wg-vps` → hapus entry conntrack UDP lama ke `76.13.19.250:51820` → delay 3 detik → enable kembali `wg-vps`.
+
+---
+
+## 6. Runbook Troubleshooting Cepat (Referensi Sesi Baru)
+
+Gunakan panduan ini untuk diagnosa cepat jika ada gangguan di kemudian hari. *(Seluruh kredensial tersimpan aman hanya di `/opt/mining-netmon/.env` dengan izin `600` pada VPS `76.13.19.250`, tidak dicatat di repositori).*
+
+1. **Jika MikroTik tampak OFFLINE di dashboard:**
+   - Cek di VPS: `wg show` (lihat `latest handshake` peer `10.10.0.2`), `ping -c 2 10.10.0.2`, dan cek timestamp terakhir data MQTT di `/opt/mining-netmon/data/netmon.db` (`SELECT MAX(last_ts) FROM mqtt_minute`).
+   - **Jika MQTT masih masuk real-time tapi WireGuard putus:** internet & MikroTik lokasi hidup normal, hanya tunnel `wg-vps` yang tersangkut CGNAT (tunggu scheduler `wg-vps-watchdog` mereset tiap 2 menit; jika tetap belum pulih, lakukan toggle `wg-vps` atau reboot modem/MikroTik di lokasi).
+   - **Jika WireGuard putus DAN MQTT berhenti total:** cek listrik atau koneksi internet/modem di lokasi tambang.
+2. **Cek Layanan Monitoring di VPS (`root@76.13.19.250`):**
+   - Status service: `systemctl status mining-netmon.service wg-quick@wg0`
+   - Log error terbaru: `journalctl -u mining-netmon -n 50 --no-pager`
+   - Direktori aplikasi: `/opt/mining-netmon/` (`app.py`, `collector.py`, `db.py`, `static/index.html`, `static/login.html`, `data/netmon.db`).
+3. **Cek MikroTik & 3x AP via WireGuard (dari VPS):**
+   - MikroTik REST API: `http://10.10.0.2/rest/system/resource` & `/rest/system/scheduler` (verifikasi `wg-vps-watchdog`).
+   - Akses SSH ke 3x AP (`.250` AP1 Ch1, `.251` AP2 Ch11, `.252` AP3 Ch6): wajib memakai opsi legacy `ssh-rsa` (`-o HostKeyAlgorithms=+ssh-rsa -o PubkeyAcceptedAlgorithms=+ssh-rsa`) karena airOS `XW.v6.2.0` memakai Dropbear lama.
+4. **Cek Unit ESP32 yang Tampak Kosong / Delay Besar:**
+   - Cek di `unit_positions` (`gps_ts` vs `rx_ts`) dan `mqtt_minute` (`records/packets` untuk memastikan batch 16-record aktif) serta rata-rata RSSI di `wifi_sessions`. Jika `gps_ts` tertinggal berbulan-bulan + RSSI `< -92 dBm`, periksa fisik antena/pigtail unit dan bersihkan backlog lama di SD card bila data lama tidak dibutuhkan.
